@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SAGA · Forzar recarga limpia</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 min-h-dvh grid place-items-center p-4">
+<div class="bg-white rounded-2xl shadow-xl p-6 max-w-md w-full text-center">
+  <div class="text-5xl mb-2">🧹</div>
+  <h1 class="text-xl font-black">Limpieza forzada de SAGA</h1>
+  <p class="text-sm text-slate-600 mt-2">
+    Esto va a borrar TODOS los datos cacheados en este navegador, desinstalar
+    cualquier service worker viejo, y dejarte como recién instalado.
+  </p>
+  <p class="text-xs text-slate-500 mt-2">
+    Úsalo si ves una versión antigua de SAGA después de actualizar.
+  </p>
+  <button id="btnLimpiar" class="mt-4 w-full bg-rose-600 text-white px-4 py-3 rounded-lg font-semibold">
+    Limpiar todo y reiniciar
+  </button>
+  <pre id="log" class="hidden mt-4 text-[10px] text-left bg-slate-900 text-emerald-300 p-3 rounded-lg max-h-60 overflow-y-auto"></pre>
+  <div id="ok" class="hidden mt-4 bg-emerald-50 border border-emerald-300 rounded-lg p-3">
+    <div class="text-emerald-800 font-bold text-sm">✅ Listo. Caché limpio.</div>
+    <a href="/" class="mt-2 inline-block text-sm bg-emerald-600 text-white px-4 py-2 rounded-lg font-semibold">Ir al inicio</a>
+  </div>
+</div>
+
+<script>
+const log = document.getElementById("log");
+const ok = document.getElementById("ok");
+function add(msg) {
+  log.classList.remove("hidden");
+  log.textContent += msg + "\n";
+  log.scrollTop = log.scrollHeight;
+}
+
+document.getElementById("btnLimpiar").onclick = async () => {
+  log.textContent = "";
+  add("🧹 Iniciando limpieza...");
+
+  // 1. Desregistrar todos los service workers
+  if ("serviceWorker" in navigator) {
+    const regs = await navigator.serviceWorker.getRegistrations();
+    add(`   ${regs.length} service worker(s) detectado(s)`);
+    for (const r of regs) {
+      await r.unregister();
+      add(`   ✓ desregistrado: ${r.scope}`);
+    }
+  }
+
+  // 2. Borrar todos los caches
+  if ("caches" in window) {
+    const names = await caches.keys();
+    add(`   ${names.length} cache(s) a borrar`);
+    for (const name of names) {
+      await caches.delete(name);
+      add(`   ✓ borrado: ${name}`);
+    }
+  }
+
+  // 3. Borrar localStorage
+  const keys = Object.keys(localStorage);
+  add(`   ${keys.length} entrada(s) localStorage:`);
+  for (const k of keys) {
+    add(`     - ${k}`);
+  }
+  localStorage.clear();
+  add(`   ✓ localStorage vaciado`);
+
+  // 4. Borrar sessionStorage
+  sessionStorage.clear();
+  add(`   ✓ sessionStorage vaciado`);
+
+  // 5. Borrar cookies del dominio
+  document.cookie.split(";").forEach(c => {
+    document.cookie = c.replace(/^ +/, "").replace(/=.*/, "=;expires=" + new Date().toUTCString() + ";path=/");
+  });
+  add(`   ✓ cookies vaciadas`);
+
+  add("");
+  add("✅ Todo limpio. Pulsa 'Ir al inicio' o recarga con Ctrl+Shift+R.");
+  ok.classList.remove("hidden");
+
+  // Auto-redirect tras 3s
+  setTimeout(() => {
+    location.href = "/?_t=" + Date.now();
+  }, 3000);
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0b2545" />
+<link rel="manifest" href="/manifest.json" />
+<title>SAGA — Banco Serfinanza</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="/static/styles.css" rel="stylesheet" />
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased min-h-dvh">
+
+<div id="saga-nav"></div>
+<script src="/static/saga_session.js"></script>
+<script src="/static/saga_nav.js"></script>
+
+<main class="max-w-3xl mx-auto px-3 sm:px-4 py-4 pb-32">
+
+  <!-- Selector de persona -->
+  <section class="mb-3 bg-white rounded-2xl shadow-sm border border-slate-200 p-3">
+    <div class="flex items-center justify-between mb-2">
+      <h2 class="font-semibold">Persona activa</h2>
+      <button id="btnReload" class="text-xs text-indigo-700">recargar</button>
+    </div>
+    <div id="personaSelector" class="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1"></div>
+    <div id="personaCard" class="mt-3 text-xs text-slate-600"></div>
+  </section>
+
+  <!-- Chat -->
+  <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+    <div class="px-4 py-3 border-b border-slate-200 flex items-center gap-2">
+      <span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
+      <span class="text-sm font-semibold">SAGA está en línea</span>
+      <span id="degBadge" class="ml-auto text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Nivel 1</span>
+    </div>
+    <div id="chat" class="p-3 sm:p-4 space-y-3 h-[55dvh] overflow-y-auto bg-slate-50"></div>
+    <div class="border-t border-slate-200 p-2 bg-white">
+      <form id="chatForm" class="flex gap-2 items-end">
+        <textarea id="input" rows="1" placeholder="¿En qué puedo ayudarte hoy?" class="flex-1 resize-none px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-400 text-sm"></textarea>
+        <button class="bg-[#0b2545] text-white px-4 py-2 rounded-xl text-sm font-semibold disabled:opacity-50" type="submit" id="sendBtn">Enviar</button>
+      </form>
+      <div class="flex flex-wrap gap-1 mt-2 text-[11px]">
+        <button class="quickQ chip">¿Cómo ingresar a Serfinanza Virtual Personas?</button>
+        <button class="quickQ chip">Quiero radicar un débito automático para mi plan de ahorro</button>
+        <button class="quickQ chip">¿Cómo genero mi extracto del mes?</button>
+        <button class="quickQ chip">¿Por qué canal puedo actualizar mis datos?</button>
+        <button class="quickQ chip">¿Qué beneficios tiene un SuperCDT?</button>
+        <button class="quickQ chip">Perdí mi tarjeta, ¿qué hago?</button>
+        <button class="quickQ chip">¿Puedo pagar mi tarjeta con un CDT?</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Panel diagnóstico (siempre disponible, colapsado por defecto) -->
+  <section class="mt-3">
+    <details class="bg-white rounded-2xl shadow-sm border border-slate-200">
+      <summary class="px-4 py-3 cursor-pointer text-sm font-semibold">🔍 Panel de transparencia (citas, agentes, verificación)</summary>
+      <div id="diagPanel" class="px-4 py-3 text-xs text-slate-700 space-y-2"></div>
+    </details>
+  </section>
+
+</main>
+
+<!-- Modal Trust Layer -->
+<div id="trustModal" class="hidden fixed inset-0 bg-black/40 z-50 grid place-items-center px-4">
+  <div class="bg-white rounded-2xl max-w-md w-full shadow-xl overflow-hidden">
+    <div class="px-5 py-4 border-b">
+      <div class="text-xs text-slate-500">Trust Layer · verificación pre-acción</div>
+      <div class="font-bold text-base mt-1" id="trustTitle">Confirmar acción</div>
+      <div id="trustRiskBadge" class="inline-block mt-1 text-[10px] px-2 py-0.5 rounded-full"></div>
+    </div>
+    <div class="px-5 py-4">
+      <p id="trustPreview" class="text-sm leading-relaxed text-slate-800 whitespace-pre-wrap"></p>
+      <div id="otpField" class="hidden mt-3">
+        <label class="text-xs text-slate-500">OTP de seguridad (demo: 123456)</label>
+        <input id="otpInput" inputmode="numeric" maxlength="6" class="w-full mt-1 border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+      </div>
+      <div id="supervisorField" class="hidden mt-3 flex items-center gap-2">
+        <input id="supervisorChk" type="checkbox" class="rounded" />
+        <label for="supervisorChk" class="text-xs">Supervisor aprueba la acción</label>
+      </div>
+    </div>
+    <div class="px-5 py-3 bg-slate-50 flex gap-2 justify-end">
+      <button id="trustCancel" class="px-3 py-2 text-sm rounded-lg border border-slate-300">Cancelar</button>
+      <button id="trustConfirm" class="px-4 py-2 text-sm rounded-lg bg-emerald-600 text-white font-semibold">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

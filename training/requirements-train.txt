@@ -1,0 +1,18 @@
+# Entrenamiento del modelo Brain — dependencias separadas de SAGA.
+# PyTorch se instala SEPARADO por el script de setup según GPU/CPU.
+
+transformers>=4.45.0,<5.0
+peft>=0.13.0
+trl>=0.11.0
+accelerate>=1.0.0
+datasets>=3.0.0
+bitsandbytes>=0.43.3 ; platform_system != "Darwin"
+sentencepiece>=0.2.0
+safetensors>=0.4.5
+huggingface-hub>=0.26.0
+scikit-learn>=1.5.0
+tqdm>=4.66.0
+
+# Para validación / métricas
+numpy>=1.26.0,<3.0
+pandas>=2.0.0

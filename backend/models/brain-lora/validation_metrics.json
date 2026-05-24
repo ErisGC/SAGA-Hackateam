@@ -1,0 +1,10 @@
+{
+  "n_eval": 200,
+  "accuracy_categoria": 1.0,
+  "accuracy_intencion": 1.0,
+  "accuracy_sentimiento": 1.0,
+  "accuracy_urgencia": 0.99,
+  "tasa_json_valido": 1.0,
+  "tiempo_total_s": 5520.6,
+  "latencia_avg_ms": 27603.1
+}

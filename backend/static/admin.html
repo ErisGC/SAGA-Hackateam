@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>SAGA · Admin · Auditoría y Model Card</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="/static/styles.css" rel="stylesheet" />
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased min-h-dvh">
+
+<div id="saga-nav"></div>
+<script src="/static/saga_session.js"></script>
+<script src="/static/saga_nav.js"></script>
+
+<div class="bg-gradient-to-r from-[#0b2545] to-[#13315c] text-white">
+  <div class="max-w-5xl mx-auto px-4 py-3">
+    <div class="text-xs opacity-80">SAGA · Centro de Cumplimiento</div>
+    <div class="text-sm font-semibold">Auditoría · Hash chain · Model Card · Habeas Data</div>
+  </div>
+</div>
+
+<main class="max-w-5xl mx-auto px-3 sm:px-4 py-4 pb-32 space-y-3">
+
+  <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+    <div class="flex items-center justify-between">
+      <h2 class="font-semibold">Estado del sistema</h2>
+      <button id="refreshHealth" class="text-xs text-indigo-700">recargar</button>
+    </div>
+    <pre id="health" class="mt-2 text-[11px] bg-slate-50 p-3 rounded overflow-x-auto"></pre>
+  </section>
+
+  <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+    <div class="flex items-center justify-between">
+      <h2 class="font-semibold">Integridad de la cadena de auditoría (hash chain)</h2>
+      <button id="verifyChain" class="text-xs px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-semibold">Verificar cadena</button>
+    </div>
+    <pre id="chainResult" class="mt-2 text-[11px] bg-slate-50 p-3 rounded overflow-x-auto">Pulsa "Verificar cadena" para auditar la integridad.</pre>
+  </section>
+
+  <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+    <h2 class="font-semibold">Últimos 50 audit logs</h2>
+    <div id="logs" class="mt-2 text-[11px] divide-y divide-slate-100"></div>
+  </section>
+
+  <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+    <h2 class="font-semibold">Model Card pública</h2>
+    <p class="text-[11px] text-slate-500 mt-1">RF-26 · Endpoint <code class="bg-slate-100 px-1 rounded">/api/v1/ml/model-card</code></p>
+    <pre id="modelCard" class="mt-2 text-[11px] bg-slate-50 p-3 rounded overflow-x-auto max-h-[400px]"></pre>
+  </section>
+
+  <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+    <h2 class="font-semibold">Habeas Data — exportar / olvidar</h2>
+    <p class="text-[11px] text-slate-500">Ley 1581/2012 — portabilidad de datos + derecho al olvido.</p>
+    <div class="flex flex-wrap gap-2 mt-2">
+      <select id="userPick" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm"></select>
+      <button id="btnExport" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-sm font-semibold">Exportar datos (JSON)</button>
+      <button id="btnForget" class="px-3 py-1.5 rounded-lg border border-rose-300 text-rose-700 text-sm font-semibold">Derecho al olvido</button>
+    </div>
+    <pre id="exportPreview" class="mt-2 text-[10px] bg-slate-50 p-3 rounded overflow-x-auto max-h-[260px]"></pre>
+  </section>
+
+</main>
+
+<script>
+const API = "/api/v1";
+const $ = (s) => document.querySelector(s);
+const escape = (s) => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+async function loadHealth() {
+  const r = await fetch(`${API}/health`).then(r => r.json());
+  $("#health").textContent = JSON.stringify(r, null, 2);
+}
+
+async function loadModelCard() {
+  const r = await fetch(`${API}/ml/model-card`).then(r => r.json());
+  $("#modelCard").textContent = JSON.stringify(r, null, 2);
+}
+
+async function loadLogs() {
+  const r = await fetch(`${API}/audit/logs?limit=50`).then(r => r.json());
+  const c = $("#logs");
+  c.innerHTML = "";
+  for (const l of r.logs) {
+    const d = document.createElement("div");
+    d.className = "py-2";
+    d.innerHTML = `
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="font-mono text-[10px] bg-slate-100 px-1.5 py-0.5 rounded">${escape(l.id.slice(0,8))}</span>
+        <span class="font-semibold">${escape(l.accion)}</span>
+        <span class="text-slate-500">${new Date(l.timestamp).toLocaleString()}</span>
+        ${l.modelo_ia_usado ? `<span class="text-[10px] px-2 py-0.5 bg-indigo-100 text-indigo-800 rounded-full">${escape(l.modelo_ia_usado)}</span>` : ""}
+      </div>
+      <div class="text-[10px] text-slate-500 mt-1">hash: ${escape(l.hash_actual)}… ← prev: ${escape(l.hash_anterior||"genesis")}…</div>
+    `;
+    c.appendChild(d);
+  }
+}
+
+async function loadUsers() {
+  const r = await fetch(`${API}/users`).then(r => r.json());
+  $("#userPick").innerHTML = r.map(u => `<option value="${u.id}">${escape(u.nombre)} · ${escape(u.tipo)}</option>`).join("");
+}
+
+$("#refreshHealth").onclick = loadHealth;
+$("#verifyChain").onclick = async () => {
+  const r = await fetch(`${API}/audit/integridad`).then(r => r.json());
+  $("#chainResult").textContent = JSON.stringify(r, null, 2);
+};
+
+$("#btnExport").onclick = async () => {
+  const uid = $("#userPick").value;
+  const r = await fetch(`${API}/users/${uid}/export`).then(r => r.json());
+  $("#exportPreview").textContent = JSON.stringify(r, null, 2);
+};
+
+$("#btnForget").onclick = async () => {
+  const uid = $("#userPick").value;
+  if (!confirm("¿Eliminar todos los datos personales del usuario? (los audit logs quedan anonimizados)")) return;
+  const r = await fetch(`${API}/users/${uid}/forget`, { method: "DELETE" });
+  $("#exportPreview").textContent = r.ok ? "✓ Usuario olvidado (logs anonimizados)" : "❌ Error " + r.status;
+  await loadUsers();
+};
+
+(async () => {
+  await Promise.all([loadHealth(), loadModelCard(), loadLogs(), loadUsers()]);
+})();
+</script>
+</body>
+</html>

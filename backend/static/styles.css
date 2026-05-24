@@ -1,0 +1,103 @@
+/* SAGA — estilos suplementarios al Tailwind CDN */
+
+html, body { -webkit-font-smoothing: antialiased; }
+
+.chip {
+  border: 1px solid rgb(203 213 225);
+  background: #fff;
+  color: #0f172a;
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+  font-weight: 500;
+  transition: background-color .15s ease;
+}
+.chip:hover { background: #f1f5f9; }
+
+.bubble-user {
+  background: #0b2545;
+  color: white;
+  border-radius: 18px 18px 4px 18px;
+  padding: 10px 14px;
+  max-width: 84%;
+  margin-left: auto;
+  line-height: 1.45;
+  word-wrap: break-word;
+}
+.bubble-bot {
+  background: #ffffff;
+  border: 1px solid rgb(226 232 240);
+  color: #0f172a;
+  border-radius: 18px 18px 18px 4px;
+  padding: 10px 14px;
+  max-width: 86%;
+  margin-right: auto;
+  line-height: 1.55;
+  word-wrap: break-word;
+}
+.bubble-system {
+  background: #fff7ed;
+  border: 1px solid #fdba74;
+  color: #7c2d12;
+  border-radius: 12px;
+  padding: 8px 12px;
+  font-size: 12px;
+  margin: 0 auto;
+  max-width: 92%;
+}
+.bubble-action {
+  background: #ecfeff;
+  border: 1px solid #67e8f9;
+  border-radius: 14px;
+  padding: 12px;
+  max-width: 92%;
+  margin: 0 auto;
+}
+
+.citation {
+  background: #f1f5f9;
+  border-left: 3px solid #0b2545;
+  padding: 6px 10px;
+  margin-top: 8px;
+  font-size: 11px;
+  color: #334155;
+  border-radius: 0 8px 8px 0;
+}
+
+.persona-card {
+  flex: 0 0 auto;
+  min-width: 180px;
+  padding: 10px;
+  border-radius: 14px;
+  border: 2px solid transparent;
+  background: #fff;
+  cursor: pointer;
+  box-shadow: 0 1px 0 rgba(0,0,0,.03);
+  text-align: left;
+  font-size: 12px;
+}
+.persona-card.active { border-color: #0b2545; background: #eef2ff; }
+.persona-card .name { font-weight: 700; color: #0f172a; }
+.persona-card .meta { color: #64748b; font-size: 11px; }
+.persona-card .badge { display: inline-block; font-size: 10px; padding: 1px 8px; border-radius: 999px; margin-top: 4px; }
+.badge-platinum { background: #1e293b; color: #fde68a; }
+.badge-gold { background: #fef3c7; color: #92400e; }
+.badge-clasico { background: #e0e7ff; color: #3730a3; }
+.badge-nuevo { background: #d1fae5; color: #065f46; }
+.badge-asesor { background: #fce7f3; color: #9d174d; }
+
+.risk-bajo { background: #d1fae5; color: #065f46; }
+.risk-medio { background: #fef3c7; color: #92400e; }
+.risk-alto { background: #fee2e2; color: #991b1b; }
+
+.typing { display: inline-flex; gap: 3px; }
+.typing span { width: 6px; height: 6px; background: #94a3b8; border-radius: 50%; animation: t .9s infinite ease-in-out; }
+.typing span:nth-child(2) { animation-delay: .15s; }
+.typing span:nth-child(3) { animation-delay: .3s; }
+@keyframes t { 0%, 80%, 100% { transform: scale(.6); opacity: .5 } 40% { transform: scale(1); opacity: 1 } }
+
+.variant-card {
+  background: #fff; border: 1px solid #e2e8f0; border-radius: 12px;
+  padding: 10px; font-size: 12px; line-height: 1.5;
+}
+.variant-card .vlabel { font-weight: 700; font-size: 10px; text-transform: uppercase; letter-spacing: .04em; color: #475569; margin-bottom: 4px; }

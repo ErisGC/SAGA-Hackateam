@@ -1,0 +1,37 @@
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.env
+.env.local
+backend/data/*.db
+backend/data/*.db-*
+backend/data/generated/
+backend/tests/testset_report.json
+.pytest_cache/
+.mypy_cache/
+.DS_Store
+*.log
+node_modules/
+dist/
+build/
+
+# Logs y artefactos de runtime
+saga_log.txt
+train_log.txt
+smoke_log.txt
+validate_log.txt
+
+# Salida y caches del pipeline de entrenamiento (los modelos sí van committeados
+# en backend/models/brain-lora/, pero NO los checkpoints intermedios ni datasets
+# regenerables ni el venv de training)
+training/.venv/
+training/output/checkpoints/
+training/output/brain-lora/
+training/output/*.zip
+training/data/*.jsonl
+
+# Caches Hugging Face / Torch
+.cache/
+*.safetensors.tmp

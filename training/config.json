@@ -1,0 +1,34 @@
+{
+  "_comment_modelo": "Modelo base. Opciones: Qwen/Qwen2.5-1.5B-Instruct (6GB VRAM, rápido), Qwen/Qwen2.5-3B-Instruct (8-10GB, recomendado), Qwen/Qwen2.5-7B-Instruct (16GB, mejor calidad)",
+  "base_model": "Qwen/Qwen2.5-3B-Instruct",
+
+  "_comment_dataset": "n_train+n_eval ejemplos sintéticos se generan automáticamente",
+  "n_train_examples": 1800,
+  "n_eval_examples": 200,
+  "max_seq_length": 768,
+
+  "_comment_lora": "QLoRA 4-bit. r=16 es buen balance calidad/VRAM. Subir a 32 si tienes >=16GB.",
+  "lora_r": 16,
+  "lora_alpha": 32,
+  "lora_dropout": 0.05,
+  "lora_target_modules": ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"],
+
+  "_comment_training": "Hyperparams calibrados. Si OOM, baja batch_size a 2 o 1.",
+  "epochs": 3,
+  "batch_size": 4,
+  "gradient_accumulation_steps": 4,
+  "learning_rate": 2e-4,
+  "warmup_ratio": 0.05,
+  "weight_decay": 0.01,
+  "lr_scheduler_type": "cosine",
+  "logging_steps": 10,
+  "save_steps": 100,
+  "eval_steps": 100,
+
+  "_comment_seed": "Semilla determinística para que el dataset sea reproducible",
+  "seed": 2026,
+
+  "_comment_output": "No tocar — SAGA espera estos nombres exactos",
+  "adapter_name": "brain-lora",
+  "output_dir": "./output"
+}

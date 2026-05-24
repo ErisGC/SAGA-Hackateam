@@ -1,0 +1,37 @@
+services:
+  saga:
+    build: ./backend
+    container_name: saga-backend
+    ports:
+      - "8000:8000"
+    environment:
+      SAGA_ENV: hackathon
+      # opcionales: descomenta si tienes API keys
+      # GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
+      # SAGA_GEMINI_MODEL: gemini-2.0-flash-exp
+      SAGA_SECRET_KEY: ${SAGA_SECRET_KEY:-saga-hackathon-2026}
+    volumes:
+      - ./backend/data:/app/data
+    restart: unless-stopped
+
+# Postgres + Redis listos para activar post-hackathon (sección 9.2 del documento).
+# Para activarlos: descomenta y cambia SAGA_DATABASE_URL.
+#
+#  postgres:
+#    image: postgres:15-alpine
+#    environment:
+#      POSTGRES_DB: saga
+#      POSTGRES_USER: saga
+#      POSTGRES_PASSWORD: saga
+#    volumes:
+#      - postgres_data:/var/lib/postgresql/data
+#    ports:
+#      - "5432:5432"
+#
+#  redis:
+#    image: redis:7-alpine
+#    ports:
+#      - "6379:6379"
+#
+#volumes:
+#  postgres_data:

@@ -1,0 +1,11 @@
+{
+  "adapter_name": "brain-lora",
+  "base_model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "lora_r": 16,
+  "lora_alpha": 32,
+  "epochs": 3,
+  "n_train": 1800,
+  "n_eval": 200,
+  "system_prompt": "Eres SAGA Brain, el clasificador conversacional de Banco Serfinanza. Por cada mensaje del cliente devuelves SOLAMENTE un objeto JSON con las claves: categoria, intencion, sentimiento, urgencia, geo_keywords, faq_opportunity, article_opportunity, respuesta_optima. Sin texto antes ni después. Sin markdown.",
+  "schema_version": "saga-brain-v1"
+}

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0b2545" />
+<link rel="manifest" href="/manifest.json" />
+<title>SAGA · Recomendador de productos — Banco Serfinanza</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="/static/styles.css" rel="stylesheet" />
+<style>
+  .prod-card { transition: transform .2s, box-shadow .2s; }
+  .prod-card:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(11,37,69,.12); }
+  .pill { display:inline-block; padding:2px 8px; border-radius:9999px; font-size:10px; font-weight:600; }
+</style>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased min-h-dvh">
+
+<div id="saga-nav"></div>
+<script src="/static/saga_session.js"></script>
+<script src="/static/saga_nav.js"></script>
+
+<div class="bg-gradient-to-r from-[#0b2545] to-[#13315c] text-white">
+  <div class="max-w-5xl mx-auto px-4 py-3">
+    <div class="text-xs opacity-80">SAGA · AI Matching Engine</div>
+    <div class="text-sm font-semibold">Recomendador de productos · Créditos, Tarjetas, CDT</div>
+  </div>
+</div>
+
+<main class="max-w-5xl mx-auto px-3 sm:px-4 py-4 pb-32">
+
+  <section class="grid grid-cols-1 lg:grid-cols-3 gap-3">
+
+    <!-- Formulario de perfil del cliente -->
+    <div class="lg:col-span-1 space-y-3">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+        <div class="text-[11px] uppercase tracking-wide text-slate-500 font-bold">Perfil del cliente</div>
+        <div class="text-xs text-slate-600 mt-1">Completa estos datos para que SAGA recomiende el mejor producto.</div>
+
+        <label class="text-xs font-semibold mt-3 block">Ingresos mensuales (COP)</label>
+        <input id="ingresos" type="number" min="0" step="100000" value="3000000" class="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+        <div class="text-[10px] text-slate-500 mt-0.5">Mínimo del producto se valida automáticamente</div>
+
+        <label class="text-xs font-semibold mt-3 block">¿Qué necesita el cliente?</label>
+        <select id="intent" class="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+          <option value="CREDITO_CONSUMO">Crédito de libre inversión / consumo</option>
+          <option value="TC_BASICA">Primera tarjeta de crédito</option>
+          <option value="TC_PREMIUM">Tarjeta premium (Platinum)</option>
+          <option value="VIAJES_MILLAS">Tarjeta para viajeros (millas)</option>
+          <option value="CDT">CDT / inversión a plazo</option>
+          <option value="AHORRO">Cuenta de ahorros</option>
+          <option value="INDEPENDIENTES">Microcrédito para independiente</option>
+          <option value="ESTUDIANTES">Producto para estudiantes</option>
+          <option value="BAJA_CUOTA">Producto de cuota baja</option>
+        </select>
+
+        <label class="text-xs font-semibold mt-3 block">Segmento estimado</label>
+        <select id="segmento" class="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+          <option value="ENTRY">Entry (cliente nuevo / cupo bajo)</option>
+          <option value="MEDIO" selected>Medio (cliente profesional)</option>
+          <option value="PREMIUM">Premium (alta capacidad)</option>
+        </select>
+
+        <label class="text-xs font-semibold mt-3 block">Sensibilidad al precio</label>
+        <input id="sensibilidad" type="range" min="0" max="1" step="0.1" value="0.4" class="w-full mt-1" />
+        <div class="flex justify-between text-[10px] text-slate-500">
+          <span>Indiferente</span>
+          <span id="sensLabel">0.4</span>
+          <span>Muy sensible</span>
+        </div>
+
+        <label class="flex items-center gap-2 mt-3 text-xs text-slate-700">
+          <input id="esIndependiente" type="checkbox" class="rounded" />
+          Es independiente / freelancer
+        </label>
+
+        <button id="btnRecom" class="mt-4 bg-[#0b2545] text-white px-3 py-2 rounded-lg text-sm font-semibold w-full">
+          🎯 Recomendar producto
+        </button>
+      </div>
+
+      <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 text-[11px] text-amber-900">
+        <b>¿Cómo funciona?</b> SAGA usa el AI Matching Engine del funnel — el mismo que recomienda en la landing pública. Toma el intent + sensibilidad + segmento + ingresos y devuelve el producto óptimo del catálogo de 6 productos del banco.
+      </div>
+    </div>
+
+    <!-- Resultado -->
+    <div class="lg:col-span-2 space-y-3">
+      <div id="resultPanel" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 min-h-[200px]">
+        <div class="text-[11px] uppercase tracking-wide text-slate-500 font-bold">Recomendación</div>
+        <div id="resultEmpty" class="text-sm text-slate-500 mt-3">
+          Completa el perfil del cliente a la izquierda y pulsa <b>Recomendar producto</b>.
+        </div>
+        <div id="resultBody" class="hidden mt-3"></div>
+      </div>
+
+      <div id="altPanel" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+        <div class="text-[11px] uppercase tracking-wide text-slate-500 font-bold mb-2">Alternativas donde el cliente también califica</div>
+        <div id="altList" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+        <div class="text-[11px] uppercase tracking-wide text-slate-500 font-bold mb-2">Catálogo completo de productos</div>
+        <div id="catalogoList" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
+      </div>
+    </div>
+
+  </section>
+
+</main>
+
+<script src="/static/recomendador.js"></script>
+</body>
+</html>

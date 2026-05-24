@@ -1,0 +1,19 @@
+{
+  "name": "SAGA — Banco Serfinanza",
+  "short_name": "SAGA",
+  "description": "Sistema Asesor Generativo Aumentado de Banco Serfinanza",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0b2545",
+  "theme_color": "#0b2545",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/static/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0b2545" />
+<title>Banco Serfinanza — Tarjetas para vivir tu vida</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root { --brand: #0b2545; --accent: #f59e0b; }
+  body { font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; }
+  .hero { background: linear-gradient(135deg, #0b2545 0%, #1a3a6c 100%); }
+  .card-product { transition: transform .2s, box-shadow .2s; }
+  .card-product:hover { transform: translateY(-3px); box-shadow: 0 20px 40px rgba(11,37,69,.12); }
+  .chip { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+  .chip-plat { background: #1e293b; color: #fde68a; }
+  .chip-gold { background: #fef3c7; color: #92400e; }
+  .chip-clasic { background: #e0e7ff; color: #3730a3; }
+  .chat-fab { position: fixed; right: 16px; bottom: 16px; z-index: 40; box-shadow: 0 12px 30px rgba(11,37,69,.3); }
+  .chat-panel { position: fixed; right: 16px; bottom: 16px; width: 360px; max-width: calc(100vw - 32px); height: 540px; max-height: 80vh; background: white; border-radius: 18px; box-shadow: 0 24px 60px rgba(0,0,0,.25); z-index: 50; display: flex; flex-direction: column; }
+  .chat-header { background: var(--brand); color: white; padding: 12px 16px; border-radius: 18px 18px 0 0; }
+  .chat-body { flex: 1; overflow-y: auto; padding: 12px; background: #f8fafc; }
+  .chat-msg-bot { background: white; border: 1px solid #e2e8f0; padding: 8px 12px; border-radius: 14px 14px 14px 4px; margin-bottom: 8px; max-width: 86%; font-size: 13px; line-height: 1.4; }
+  .chat-msg-user { background: #0b2545; color: white; padding: 8px 12px; border-radius: 14px 14px 4px 14px; margin-bottom: 8px; max-width: 86%; margin-left: auto; font-size: 13px; line-height: 1.4; }
+  .chat-foot { padding: 8px; border-top: 1px solid #e2e8f0; display: flex; gap: 6px; }
+  .live-perfil { position: fixed; left: 16px; bottom: 16px; background: rgba(15, 23, 42, .92); color: white; padding: 10px 14px; border-radius: 12px; font-size: 11px; max-width: 320px; z-index: 30; backdrop-filter: blur(8px); }
+  @media (max-width: 640px) { .live-perfil { display: none; } }
+</style>
+</head>
+<body class="bg-slate-50 text-slate-900">
+
+<header class="hero text-white">
+  <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-2">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-rose-500 grid place-items-center font-black text-[#0b2545]">S</div>
+      <div class="font-bold">Banco Serfinanza</div>
+    </div>
+    <nav class="hidden md:flex gap-5 text-sm opacity-90">
+      <a href="#" class="hover:opacity-100">Productos</a>
+      <a href="#" class="hover:opacity-100">Empresas</a>
+      <a href="#" class="hover:opacity-100">Sobre nosotros</a>
+      <a href="/" class="hover:opacity-100">Entrar a SAGA →</a>
+    </nav>
+  </div>
+  <div class="max-w-6xl mx-auto px-4 py-12 md:py-16 grid md:grid-cols-2 gap-6 items-center">
+    <div>
+      <div class="text-[11px] uppercase tracking-wider opacity-70 mb-2">Tarjetas de Crédito · Mayo 2026</div>
+      <h1 class="text-3xl md:text-5xl font-black leading-tight">
+        Encuentra la tarjeta que más se ajusta a tu estilo de vida.
+      </h1>
+      <p class="mt-3 opacity-90 max-w-lg">
+        Compara nuestras tarjetas Clásica, Gold y Platinum. Beneficios reales, sin letra menuda.
+        <b>Y si tienes dudas, pregúntale a nuestra IA aquí mismo.</b>
+      </p>
+      <div class="mt-5 flex gap-2 flex-wrap">
+        <a href="#tarjetas" data-cta="ver-tarjetas" class="bg-amber-400 text-[#0b2545] px-4 py-2 rounded-xl text-sm font-bold">Ver tarjetas</a>
+        <button id="openSim" data-cta="simulador" class="border border-white/30 px-4 py-2 rounded-xl text-sm font-semibold">Simular cuota</button>
+      </div>
+    </div>
+    <div class="hidden md:block">
+      <div class="bg-white/10 border border-white/20 rounded-2xl p-5 backdrop-blur">
+        <div class="text-xs opacity-80 mb-2">💬 PREGUNTA EN VIVO</div>
+        <div class="text-lg italic">"¿Cuál tarjeta sirve para viajeros jóvenes sin cuota tan alta?"</div>
+        <div class="mt-3 text-xs opacity-70">— consulta real de un usuario hoy</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- KEYWORD ENTRADA: mostrado para evidenciar que ya estamos trackeando -->
+<div class="bg-amber-100 text-amber-900 text-xs py-2 text-center">
+  🎯 <span id="keywordHint" class="font-semibold">Estás visitando con la keyword: <span id="kwLabel">...</span></span>
+  · UTM: <span id="utmLabel">...</span> · sesión activa
+</div>
+
+<main class="max-w-6xl mx-auto px-4 py-10">
+
+  <!-- Tarjetas -->
+  <section id="tarjetas" class="mb-12">
+    <h2 class="text-2xl font-bold mb-2">Nuestras Tarjetas</h2>
+    <p class="text-sm text-slate-600 mb-6">Elige según el momento de vida en el que estés.</p>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <article class="card-product bg-white rounded-2xl border border-slate-200 p-5 cursor-pointer" data-prod="CLASICA">
+        <span class="chip chip-clasic">Para empezar</span>
+        <h3 class="text-xl font-bold mt-2">Clásica</h3>
+        <div class="text-sm text-slate-600 mt-1">Tu primera tarjeta. Cupo desde $500.000.</div>
+        <div class="mt-3 text-2xl font-black text-[#0b2545]">$18.500 <span class="text-xs font-normal text-slate-500">/ mes</span></div>
+        <ul class="mt-3 text-sm space-y-1 text-slate-700">
+          <li>✓ Mastercard internacional</li>
+          <li>✓ 1 punto / $1.000 en compras</li>
+          <li>✓ Seguro de protección de compras</li>
+        </ul>
+        <button class="mt-4 w-full bg-[#0b2545] text-white py-2 rounded-lg text-sm font-semibold" data-cta="aplicar-clasica">Quiero esta</button>
+      </article>
+
+      <article class="card-product bg-white rounded-2xl border-2 border-amber-400 p-5 cursor-pointer relative" data-prod="GOLD">
+        <span class="absolute top-3 right-3 chip chip-gold">⭐ Más popular</span>
+        <span class="chip chip-gold">Para profesionales</span>
+        <h3 class="text-xl font-bold mt-2">Gold</h3>
+        <div class="text-sm text-slate-600 mt-1">Beneficios extendidos. Seguros de viaje.</div>
+        <div class="mt-3 text-2xl font-black text-[#0b2545]">$28.900 <span class="text-xs font-normal text-slate-500">/ mes</span></div>
+        <ul class="mt-3 text-sm space-y-1 text-slate-700">
+          <li>✓ 1,5 puntos / $1.000</li>
+          <li>✓ Seguro de viaje nacional</li>
+          <li>✓ Promociones exclusivas</li>
+        </ul>
+        <button class="mt-4 w-full bg-[#0b2545] text-white py-2 rounded-lg text-sm font-semibold" data-cta="aplicar-gold">Quiero esta</button>
+      </article>
+
+      <article class="card-product bg-gradient-to-br from-slate-900 to-slate-700 text-white rounded-2xl p-5 cursor-pointer" data-prod="PLATINUM">
+        <span class="chip chip-plat">Premium</span>
+        <h3 class="text-xl font-bold mt-2">Platinum</h3>
+        <div class="text-sm opacity-80 mt-1">Sala VIP, concierge 24/7, seguro internacional.</div>
+        <div class="mt-3 text-2xl font-black text-amber-400">$39.900 <span class="text-xs font-normal opacity-60">/ mes</span></div>
+        <ul class="mt-3 text-sm space-y-1 opacity-90">
+          <li>✓ 2 puntos / $1.000</li>
+          <li>✓ Sala VIP (4 visitas/año)</li>
+          <li>✓ Concierge 24/7</li>
+          <li>✓ Seguro internacional USD 100.000</li>
+        </ul>
+        <button class="mt-4 w-full bg-amber-400 text-[#0b2545] py-2 rounded-lg text-sm font-semibold" data-cta="aplicar-platinum">Quiero esta</button>
+      </article>
+    </div>
+  </section>
+
+  <!-- Simulador -->
+  <section id="simulador" class="mb-12 bg-white rounded-2xl border border-slate-200 p-5">
+    <h2 class="text-2xl font-bold mb-1">Simula tu cuota</h2>
+    <p class="text-sm text-slate-600 mb-4">Comprueba qué tarjeta te conviene en segundos.</p>
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+      <div>
+        <div class="text-xs font-semibold uppercase text-slate-500">Tus ingresos mensuales</div>
+        <input id="simIngreso" type="number" placeholder="3000000" class="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+      </div>
+      <div>
+        <div class="text-xs font-semibold uppercase text-slate-500">Cupo deseado</div>
+        <input id="simCupo" type="number" placeholder="5000000" class="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+      </div>
+      <div>
+        <div class="text-xs font-semibold uppercase text-slate-500">Plazo (meses)</div>
+        <select id="simPlazo" class="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+          <option>12</option><option selected>24</option><option>36</option>
+        </select>
+      </div>
+      <div class="flex items-end">
+        <button id="simBtn" class="bg-[#0b2545] text-white px-4 py-2 rounded-lg text-sm font-semibold w-full">Calcular</button>
+      </div>
+    </div>
+    <div id="simResultado" class="hidden mt-4 p-4 bg-emerald-50 border border-emerald-200 rounded-xl text-sm"></div>
+  </section>
+
+  <!-- Beneficios genéricos -->
+  <section class="mb-12 grid md:grid-cols-3 gap-4">
+    <div class="bg-white rounded-2xl border border-slate-200 p-5">
+      <div class="text-2xl">✈️</div>
+      <h4 class="font-bold mt-2">Viaja con beneficios</h4>
+      <p class="text-sm text-slate-600 mt-1">Acumula millas en cada compra. Canjea en Avianca, LATAM y más.</p>
+    </div>
+    <div class="bg-white rounded-2xl border border-slate-200 p-5">
+      <div class="text-2xl">🛡️</div>
+      <h4 class="font-bold mt-2">Tarjeta protegida</h4>
+      <p class="text-sm text-slate-600 mt-1">Seguros contra fraude. Bloqueo inmediato en la app.</p>
+    </div>
+    <div class="bg-white rounded-2xl border border-slate-200 p-5">
+      <div class="text-2xl">📱</div>
+      <h4 class="font-bold mt-2">App Serfinanza</h4>
+      <p class="text-sm text-slate-600 mt-1">Paga, controla y maneja todo desde tu celular.</p>
+    </div>
+  </section>
+
+</main>
+
+<!-- Chat FAB -->
+<button id="chatFab" class="chat-fab bg-[#0b2545] text-white w-14 h-14 rounded-full text-2xl">💬</button>
+
+<!-- Chat panel -->
+<div id="chatPanel" class="chat-panel hidden">
+  <div class="chat-header flex justify-between items-center">
+    <div>
+      <div class="font-bold text-sm">SAGA · Asistente IA</div>
+      <div class="text-[10px] opacity-80">Te recomendamos en tiempo real</div>
+    </div>
+    <button id="chatClose" class="opacity-80 hover:opacity-100">✕</button>
+  </div>
+  <div class="chat-body" id="chatBody"></div>
+  <div id="chatRecomm" class="hidden p-2 border-t border-emerald-200 bg-emerald-50">
+    <div class="text-[10px] uppercase tracking-wide text-emerald-700 font-bold">Recomendación AI</div>
+    <div class="text-xs mt-1 text-slate-800" id="chatRecommBody"></div>
+  </div>
+  <div id="chatLeadForm" class="hidden p-3 border-t bg-amber-50">
+    <div class="text-xs text-slate-700 mb-2">📩 Te puedo mostrar cuál tarjeta tiene más probabilidad de aprobación para ti 👀</div>
+    <input id="leadNombre" placeholder="Tu nombre" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-sm mb-1" />
+    <input id="leadTel" placeholder="WhatsApp (+57...)" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-sm mb-1" />
+    <input id="leadEmail" placeholder="Email" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-sm mb-1" />
+    <label class="flex items-center gap-2 text-[10px] text-slate-600 mb-2">
+      <input id="leadHab" type="checkbox" checked /> Acepto el tratamiento de mis datos (Ley 1581)
+    </label>
+    <button id="leadSubmit" class="w-full bg-emerald-600 text-white py-1.5 rounded-lg text-sm font-semibold">Enviar</button>
+  </div>
+  <div class="chat-foot">
+    <input id="chatInput" placeholder="Pregúntame lo que quieras..." class="flex-1 border border-slate-300 rounded-full px-3 py-1.5 text-sm" />
+    <button id="chatSend" class="bg-[#0b2545] text-white w-9 h-9 rounded-full">➤</button>
+  </div>
+</div>
+
+<!-- Perfil vivo (debug visible, didáctico para el demo) -->
+<div id="livePerfil" class="live-perfil hidden">
+  <div class="font-bold mb-1">🧠 Perfil vivo (lo que SAGA sabe)</div>
+  <div id="perfilContent"></div>
+</div>
+
+<script src="/static/landing.js"></script>
+</body>
+</html>

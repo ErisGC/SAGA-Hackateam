@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>SAGA · Web Asesor — Banco Serfinanza</title>
+<link rel="manifest" href="/manifest.json" />
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="/static/styles.css" rel="stylesheet" />
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased min-h-dvh">
+
+<div id="saga-nav"></div>
+<script src="/static/saga_session.js"></script>
+<script src="/static/saga_nav.js"></script>
+
+<div class="bg-gradient-to-r from-[#0b2545] to-[#13315c] text-white">
+  <div class="max-w-5xl mx-auto px-4 py-3">
+    <div class="text-xs opacity-80">SAGA · Cockpit Asesor</div>
+    <div class="text-sm font-semibold">Te conviertes en asesor senior desde el día uno.</div>
+  </div>
+</div>
+
+<main class="max-w-5xl mx-auto px-3 sm:px-4 py-4 pb-32">
+
+  <section class="grid grid-cols-1 lg:grid-cols-3 gap-3">
+
+    <div class="lg:col-span-1 space-y-3">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+        <div class="text-[11px] uppercase tracking-wide text-slate-500 font-bold">Asesor activo</div>
+        <select id="asesorSelect" class="mt-2 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"></select>
+        <div class="text-xs text-slate-600 mt-1" id="asesorMeta"></div>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+        <div class="text-[11px] uppercase tracking-wide text-slate-500 font-bold">Mensaje del cliente</div>
+        <textarea id="clienteMsg" rows="6" class="mt-2 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" placeholder="Pega aquí el mensaje que te envió el cliente por WhatsApp o lo que te dijo en sucursal..."></textarea>
+        <div class="flex gap-2 mt-2">
+          <button id="btnAsk" class="bg-[#0b2545] text-white px-3 py-2 rounded-lg text-sm font-semibold w-full">Consultar a SAGA</button>
+        </div>
+        <div class="text-[11px] text-slate-500 mt-2">SAGA te devolverá: respuesta + 3 versiones listas para enviar al cliente + advertencias.</div>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+        <div class="text-[11px] uppercase tracking-wide text-slate-500 font-bold mb-2">Procesos rápidos</div>
+        <div class="flex flex-wrap gap-1 text-[11px]">
+          <button class="quickA chip">Mi cliente perdió la tarjeta y quiere bloquearla</button>
+          <button class="quickA chip">Cómo radico un débito automático para plan de ahorro</button>
+          <button class="quickA chip">Cliente pregunta cómo leer el extracto</button>
+          <button class="quickA chip">Diferencia entre CDT regular y SuperCDT a 360 días</button>
+          <button class="quickA chip">Beneficios Platinum vs Gold</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="lg:col-span-2 space-y-3">
+      <div id="sagaPanel" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 min-h-[280px]">
+        <div class="text-[11px] uppercase tracking-wide text-slate-500 font-bold">SAGA dice</div>
+        <div id="sagaAnswer" class="mt-2 text-sm leading-relaxed text-slate-800 whitespace-pre-wrap">Aún no has consultado. Pega un mensaje del cliente y pulsa "Consultar a SAGA".</div>
+        <div id="sagaCitas" class="mt-3"></div>
+        <div id="sagaWarn" class="mt-3"></div>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+        <div class="text-[11px] uppercase tracking-wide text-slate-500 font-bold">3 versiones para enviar al cliente</div>
+        <div id="variantes" class="grid grid-cols-1 md:grid-cols-3 gap-2 mt-2"></div>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+        <div class="flex items-center justify-between">
+          <div class="text-[11px] uppercase tracking-wide text-slate-500 font-bold">Diagnóstico de SAGA</div>
+          <span id="degBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Nivel 1</span>
+        </div>
+        <div id="diag" class="text-xs text-slate-700 mt-2 space-y-1"></div>
+      </div>
+
+      <div id="accionPanel" class="hidden bg-cyan-50 border border-cyan-200 rounded-2xl p-4">
+        <div class="text-[11px] uppercase tracking-wide text-slate-700 font-bold">Acción Trust Layer</div>
+        <div id="accionPreview" class="text-sm text-slate-800 mt-1 whitespace-pre-wrap"></div>
+        <div class="flex gap-2 mt-2">
+          <button id="accConfirmar" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold">Confirmar</button>
+          <button id="accCancelar" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- BANDEJA DE CASOS ESCALADOS · clientes que pidieron asesor humano       -->
+  <!-- ===================================================================== -->
+  <section class="mt-6">
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-200 flex items-center gap-2">
+        <span class="text-base">📥</span>
+        <h3 class="font-bold text-sm">Bandeja · casos escalados de clientes</h3>
+        <span id="inboxCount" class="ml-auto text-[10px] bg-rose-100 text-rose-700 font-bold px-2 py-0.5 rounded-full">0</span>
+        <button id="inboxRefresh" class="text-[11px] text-indigo-700 underline ml-2">refrescar</button>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-3">
+        <!-- Listado de pendientes -->
+        <div class="lg:col-span-1 border-r border-slate-200">
+          <div class="px-3 py-2 text-[10px] uppercase tracking-wide text-slate-500 font-bold bg-slate-50">
+            Pendientes + tus casos activos
+          </div>
+          <div id="inboxList" class="max-h-[55vh] overflow-y-auto"></div>
+        </div>
+        <!-- Detalle del caso seleccionado -->
+        <div class="lg:col-span-2">
+          <div id="casoVacio" class="p-6 text-center text-xs text-slate-500">
+            Selecciona un caso de la izquierda para ver la conversación y atender al cliente.
+          </div>
+          <div id="casoDetalle" class="hidden">
+            <div class="px-4 py-3 border-b border-slate-200 bg-amber-50">
+              <div class="text-[10px] uppercase tracking-wide text-amber-800 font-bold">Resumen automático</div>
+              <div id="casoResumen" class="text-xs text-slate-800 mt-1"></div>
+            </div>
+            <div id="casoChat" class="px-3 py-3 h-[40vh] overflow-y-auto bg-slate-50 space-y-2"></div>
+            <div class="border-t border-slate-200 p-3 bg-white">
+              <textarea id="casoInput" rows="3" placeholder="Escribe tu respuesta al cliente — se enviará desde tu identidad de asesor del banco." class="w-full resize-none px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-400 text-sm"></textarea>
+              <div class="flex gap-2 mt-2 items-center">
+                <button id="casoEnviar" class="bg-emerald-600 text-white px-4 py-2 rounded-xl text-sm font-semibold">Responder cliente</button>
+                <label class="text-[11px] text-slate-600 flex items-center gap-1">
+                  <input id="casoCerrar" type="checkbox" class="rounded" /> Cerrar caso al enviar
+                </label>
+                <span id="casoStatus" class="ml-auto text-[10px] text-slate-500"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script src="/static/asesor.js"></script>
+</body>
+</html>

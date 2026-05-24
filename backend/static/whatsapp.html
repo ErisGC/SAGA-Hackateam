@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>SAGA · Simulador WhatsApp</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="/static/styles.css" rel="stylesheet" />
+<style>
+  body { background:#e5ddd5; }
+  .wa-header { background:#075E54; color:white; }
+  .wa-bg { background:#e5ddd5; background-image: radial-gradient(rgba(0,0,0,.04) 1px, transparent 1px); background-size: 8px 8px; }
+  .wa-bubble-user { background:#dcf8c6; padding:8px 10px; border-radius:8px 8px 0 8px; max-width:80%; margin-left:auto; }
+  .wa-bubble-bot { background:#fff; padding:8px 10px; border-radius:8px 8px 8px 0; max-width:84%; margin-right:auto; }
+  .tick { color:#34b7f1; }
+</style>
+</head>
+<body class="min-h-dvh text-slate-900">
+
+<header class="wa-header sticky top-0 z-30 shadow">
+  <div class="max-w-md mx-auto px-3 py-2 flex items-center gap-3">
+    <a href="/" class="text-white/90">←</a>
+    <div class="w-9 h-9 rounded-full bg-emerald-500 grid place-items-center text-white font-bold">S</div>
+    <div class="flex-1">
+      <div class="text-sm font-semibold">SAGA · Banco Serfinanza</div>
+      <div class="text-[11px] opacity-90">en línea</div>
+    </div>
+  </div>
+</header>
+
+<div class="max-w-md mx-auto wa-bg min-h-[calc(100dvh-56px)] px-3 py-4 pb-32">
+  <div class="text-center text-[10px] text-slate-600 bg-amber-50 inline-block px-2 py-1 rounded-full mb-3">
+    Simulador local de WhatsApp · No se envían mensajes reales
+  </div>
+  <div class="text-[11px] text-slate-700 mb-2">
+    <label>Número simulado:</label>
+    <select id="phoneSel" class="border border-slate-300 rounded px-2 py-1 text-[11px] bg-white"></select>
+  </div>
+  <div id="chat" class="space-y-2"></div>
+</div>
+
+<footer class="fixed bottom-0 inset-x-0 bg-[#f0f0f0] border-t border-slate-200">
+  <div class="max-w-md mx-auto px-2 py-2 flex gap-2">
+    <input id="msg" placeholder="Escribe un mensaje" class="flex-1 border-0 rounded-full px-4 py-2 text-sm bg-white" />
+    <button id="send" class="w-10 h-10 grid place-items-center rounded-full bg-emerald-600 text-white font-bold">▶</button>
+  </div>
+</footer>
+
+<script>
+const API = "/api/v1";
+const $ = (s) => document.querySelector(s);
+const escape = (s) => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const chat = $("#chat");
+
+// Estado global del simulador
+const state = {
+  usuarios: [],          // catálogo cargado de /api/v1/users
+  userId: null,          // id del cliente actualmente seleccionado
+  conversacionId: null,  // conversación activa en BD (para polling)
+  ultimaSyncCount: 0,    // cantidad de mensajes renderizados (para detectar nuevos)
+  pollHandle: null,
+};
+
+function clearChat() {
+  chat.innerHTML = "";
+  state.ultimaSyncCount = 0;
+}
+
+function add(role, html, tag) {
+  const div = document.createElement("div");
+  let cls = role === "user" ? "wa-bubble-user" : "wa-bubble-bot";
+  if (tag === "asesor_humano") cls = "wa-bubble-bot border-l-4 border-emerald-500";
+  if (tag === "sistema") cls = "wa-bubble-bot bg-amber-50 text-amber-900 italic text-[12px]";
+  div.className = cls;
+  const wrap = document.createElement("div");
+  wrap.className = "flex";
+  if (role === "user") wrap.className += " justify-end";
+  let prefix = "";
+  if (tag === "asesor_humano") prefix = '<div class="text-[10px] text-emerald-700 font-bold mb-1">👤 Asesor humano del banco</div>';
+  div.innerHTML = prefix + html + (role === "user" ? '<div class="text-[10px] text-right opacity-60 mt-1">✓✓ <span class="tick">leído</span></div>' : "");
+  wrap.appendChild(div);
+  chat.appendChild(wrap);
+  window.scrollTo(0, document.body.scrollHeight);
+  return wrap;
+}
+
+function badgeBrain(c) {
+  if (!c) return "";
+  const fuente = c.source || "?";
+  const colorFuente = fuente === "hf-lora" ? "bg-emerald-600" : (fuente === "gemini-fewshot" ? "bg-blue-600" : "bg-slate-500");
+  const urgColor = c.urgencia === "alta" ? "text-red-600" : (c.urgencia === "media" ? "text-amber-600" : "text-slate-500");
+  return `<div class="text-[10px] mt-1 flex flex-wrap gap-1 items-center">
+    <span class="${colorFuente} text-white px-1.5 py-0.5 rounded font-mono">${escape(fuente)}</span>
+    <span class="text-slate-600">${escape(c.categoria)}/${escape(c.intencion)}</span>
+    <span class="text-slate-500">· ${escape(c.sentimiento)}</span>
+    <span class="${urgColor}">· urg: ${escape(c.urgencia)}</span>
+    <span class="text-slate-400">· conf ${(c.confidence*100).toFixed(0)}%</span>
+  </div>`;
+}
+
+async function loadPhones() {
+  const res = await fetch(`${API}/users`);
+  state.usuarios = await res.json();
+  const cli = state.usuarios.filter(u => u.tipo === "CLIENTE" && u.telefono);
+  $("#phoneSel").innerHTML = cli.map(u => `<option value="${u.id}" data-tel="${escape(u.telefono)}">${escape(u.nombre)} · ${escape(u.telefono)}</option>`).join("");
+  state.userId = $("#phoneSel").value;
+}
+
+function userTelefonoActual() {
+  const sel = $("#phoneSel");
+  return sel.options[sel.selectedIndex]?.dataset?.tel || "";
+}
+
+// ---------------------------------------------------------------------------
+// Cargar historial persistido del cliente seleccionado
+// ---------------------------------------------------------------------------
+async function cargarHistorial() {
+  if (!state.userId) return;
+  clearChat();
+  try {
+    const res = await fetch(`${API}/chat/conversaciones/usuario/${state.userId}/ultima?canal=WHATSAPP`);
+    if (!res.ok) {
+      add("bot", "Hola, soy <b>SAGA</b>, el asesor virtual de Banco Serfinanza. ¿En qué te ayudo hoy?");
+      return;
+    }
+    const data = await res.json();
+    const conv = data.conversacion;
+    if (!conv || !conv.mensajes?.length) {
+      add("bot", "Hola, soy <b>SAGA</b>, el asesor virtual de Banco Serfinanza. ¿En qué te ayudo hoy?");
+      state.conversacionId = null;
+      state.ultimaSyncCount = 1;
+      return;
+    }
+    state.conversacionId = conv.id;
+    pintarMensajes(conv.mensajes);
+    state.ultimaSyncCount = conv.mensajes.length;
+
+    // Banner si el caso está escalado
+    const ctx = conv.contexto || {};
+    if (ctx.escalado_a_asesor) {
+      const txt = ctx.estado_asesor === "EN_ATENCION"
+        ? "👤 Un asesor humano está atendiendo este caso."
+        : ctx.estado_asesor === "RESUELTO"
+        ? "✓ Caso cerrado por un asesor humano. Puedes escribir si necesitas algo más."
+        : "⏳ Tu caso está en cola para un asesor humano.";
+      add("bot", txt, "sistema");
+    }
+  } catch (e) {
+    console.warn("[whatsapp] no se pudo cargar historial:", e);
+    add("bot", "Hola, soy <b>SAGA</b>, el asesor virtual de Banco Serfinanza. ¿En qué te ayudo hoy?");
+  }
+}
+
+function pintarMensajes(mensajes) {
+  mensajes.forEach(m => {
+    if (m.rol === "USER") {
+      add("user", escape(m.contenido).replace(/\n/g, "<br>"));
+    } else if ((m.agente_usado || "").startsWith("sistema_escalamiento")) {
+      add("bot", escape(m.contenido), "sistema");
+    } else if ((m.agente_usado || "").startsWith("asesor_humano")) {
+      add("bot", escape(m.contenido).replace(/\n/g, "<br>"), "asesor_humano");
+    } else {
+      add("bot", escape(m.contenido).replace(/\n/g, "<br>"));
+    }
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Polling: cada 4s consulta la BD por mensajes nuevos (respuestas del asesor)
+// ---------------------------------------------------------------------------
+function iniciarPolling() {
+  if (state.pollHandle) clearInterval(state.pollHandle);
+  state.pollHandle = setInterval(async () => {
+    if (!state.conversacionId) return;
+    try {
+      const res = await fetch(`${API}/chat/conversaciones/${state.conversacionId}`);
+      if (!res.ok) return;
+      const data = await res.json();
+      const total = data.mensajes.length;
+      if (total > state.ultimaSyncCount) {
+        // Pintar solo los nuevos
+        const nuevos = data.mensajes.slice(state.ultimaSyncCount);
+        pintarMensajes(nuevos);
+        state.ultimaSyncCount = total;
+      }
+    } catch (e) { /* silencio */ }
+  }, 4000);
+}
+
+// ---------------------------------------------------------------------------
+// Enviar mensaje del cliente al Brain entrenado (hf-lora)
+// ---------------------------------------------------------------------------
+async function enviar() {
+  const txt = $("#msg").value.trim();
+  if (!txt) return;
+  const telefono = userTelefonoActual();
+  $("#msg").value = "";
+
+  // Optimistic UI — pintamos el mensaje del usuario inmediato
+  add("user", escape(txt));
+  state.ultimaSyncCount += 1;
+
+  try {
+    const res = await fetch(`${API}/agent/respond`, {
+      method:"POST",
+      headers: { "Content-Type":"application/json" },
+      body: JSON.stringify({
+        mensaje: txt,
+        canal: "WHATSAPP",
+        usuario_telefono: telefono,
+        historial: [],
+        forzar_modelo: "auto",
+      }),
+    });
+    const data = await res.json();
+    if (data.detail) {
+      add("bot", `<span class="text-red-600">⚠ ${escape(JSON.stringify(data.detail))}</span>`);
+      return;
+    }
+    const respuesta = data.respuesta_final || "(sin respuesta)";
+    let html = escape(respuesta).replace(/\n/g, "<br>");
+    html += badgeBrain(data.clasificacion);
+    if (data.citas?.length) {
+      html += '<div class="text-[10px] mt-1 text-slate-500">📎 ' + data.citas.slice(0,3).map(c => escape(c.documento||"")+" §"+escape(c.seccion||"")).join(" · ") + "</div>";
+    }
+    if (data.accion_sugerida) {
+      html += `<div class="text-[10px] mt-1 text-cyan-700">⚙ Acción sugerida: ${escape(data.accion_sugerida.tool || JSON.stringify(data.accion_sugerida))}</div>`;
+    }
+    if (data.requiere_escalado_humano) {
+      html += `<div class="text-[10px] mt-1 text-orange-600">👤 Caso escalado a humano</div>`;
+    }
+    add("bot", html);
+    state.ultimaSyncCount += 1;
+
+    // Refrescar conversacion_id desde BD (por si recién se creó)
+    // Y actualizar contador con los mensajes reales que persistió el backend
+    setTimeout(refrescarConversacionId, 600);
+  } catch (e) {
+    add("bot", `<span class="text-red-600">❌ Error de red: ${escape(e.message)}</span>`);
+  }
+}
+
+async function refrescarConversacionId() {
+  if (!state.userId) return;
+  try {
+    const res = await fetch(`${API}/chat/conversaciones/usuario/${state.userId}/ultima?canal=WHATSAPP`);
+    const data = await res.json();
+    if (data.conversacion) {
+      state.conversacionId = data.conversacion.id;
+      state.ultimaSyncCount = data.conversacion.mensajes.length;
+    }
+  } catch (e) { /* silencio */ }
+}
+
+// ---------------------------------------------------------------------------
+// Wire-up
+// ---------------------------------------------------------------------------
+$("#send").onclick = enviar;
+$("#msg").addEventListener("keydown", e => { if (e.key === "Enter") enviar(); });
+$("#phoneSel").addEventListener("change", async () => {
+  state.userId = $("#phoneSel").value;
+  state.conversacionId = null;
+  await cargarHistorial();
+});
+
+(async () => {
+  await loadPhones();
+  await cargarHistorial();
+  iniciarPolling();
+})();
+</script>
+</body>
+</html>

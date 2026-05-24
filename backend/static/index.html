@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0b2545" />
+<link rel="manifest" href="/manifest.json" />
+<title>SAGA — Sistema Asesor Generativo Aumentado · Banco Serfinanza</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="/static/styles.css" rel="stylesheet" />
+<style>
+  body { background: radial-gradient(ellipse at top, #1a3a6c, #0b2545 70%); color: white; }
+  .role-card { transition: transform .2s, border-color .2s; }
+  .role-card:hover { transform: translateY(-4px); border-color: #fbbf24; }
+  .persona-pill { transition: background-color .15s; }
+  .persona-pill:hover { background: rgba(255,255,255,.12); }
+</style>
+</head>
+<body class="min-h-dvh antialiased">
+
+<main class="min-h-dvh flex flex-col">
+
+  <header class="px-4 py-3 flex items-center gap-3">
+    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-rose-500 grid place-items-center font-black text-[#0b2545]">S</div>
+    <div>
+      <div class="font-black tracking-tight">SAGA</div>
+      <div class="text-[10px] opacity-70 -mt-0.5">Sistema Asesor Generativo Aumentado</div>
+    </div>
+    <div class="ml-auto text-[10px] opacity-70">Hack The Bank — Banco Serfinanza · Barranqui-IA 2026</div>
+  </header>
+
+  <section class="flex-1 max-w-6xl mx-auto w-full px-4 py-8 sm:py-14">
+    <div class="text-center mb-10">
+      <h1 class="text-3xl sm:text-5xl font-black tracking-tight">El cerebro asesor universal del banco.</h1>
+      <p class="mt-3 opacity-80 max-w-2xl mx-auto text-sm sm:text-base">
+        Selecciona desde qué perfil quieres explorar SAGA. Los tres son vistas reales del mismo sistema —
+        el mismo motor, los mismos datos, distinta capa de UX.
+      </p>
+    </div>
+
+    <!-- Cards de los 3 roles -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+      <!-- CLIENTE -->
+      <div class="role-card bg-white text-slate-900 rounded-2xl p-5 border-2 border-transparent">
+        <div class="text-3xl mb-2">💬</div>
+        <h2 class="text-xl font-black">Cliente</h2>
+        <p class="text-sm text-slate-600 mt-1">
+          Como Doña Marta, Carlos o Laura. Conversa con el banco vía web o WhatsApp.
+        </p>
+        <div class="text-[11px] text-slate-500 mt-3 font-bold uppercase tracking-wide">Selecciona el perfil:</div>
+        <div id="rolCliente" class="mt-2 space-y-1"></div>
+        <div class="mt-3 text-[10px] text-slate-500">
+          Verás el chat principal del cliente con su personalización por tier (Platinum / Gold / Clásico / Nuevo).
+        </div>
+      </div>
+
+      <!-- ASESOR -->
+      <div class="role-card bg-white text-slate-900 rounded-2xl p-5 border-2 border-emerald-300">
+        <div class="text-3xl mb-2">👤</div>
+        <h2 class="text-xl font-black">Asesor del banco</h2>
+        <p class="text-sm text-slate-600 mt-1">
+          Como Andrea (junior) o José (senior). Atiende clientes con apoyo SAGA.
+        </p>
+        <div class="text-[11px] text-slate-500 mt-3 font-bold uppercase tracking-wide">Selecciona el perfil:</div>
+        <div id="rolAsesor" class="mt-2 space-y-1"></div>
+        <div class="mt-3 text-[10px] text-slate-500">
+          Verás: cockpit con 3 variantes de respuesta + Marketing + Brand Intel + Cumplimiento.
+        </div>
+      </div>
+
+      <!-- ADMIN -->
+      <div class="role-card bg-gradient-to-br from-amber-100 to-amber-50 text-slate-900 rounded-2xl p-5 border-2 border-amber-400 relative">
+        <div class="absolute top-3 right-3 text-[10px] font-bold bg-amber-500 text-white px-2 py-0.5 rounded-full">El "wow" del demo</div>
+        <div class="text-3xl mb-2">👑</div>
+        <h2 class="text-xl font-black">Marketing / Admin</h2>
+        <p class="text-sm text-slate-600 mt-1">
+          Como Patricia Salgado. Lee el Morning Brief que SAGA generó anoche y aprueba contenido.
+        </p>
+        <div class="text-[11px] text-slate-500 mt-3 font-bold uppercase tracking-wide">Selecciona el perfil:</div>
+        <div id="rolAdmin" class="mt-2 space-y-1"></div>
+        <div class="mt-3 text-[10px] text-slate-700 font-semibold">
+          🌙 Brand Intel (monitor nocturno SEO + IA) · 📊 Marketing · 🔐 Cumplimiento
+        </div>
+      </div>
+    </div>
+
+    <!-- Demos rápidas -->
+    <div class="mt-10 text-center">
+      <div class="text-[11px] uppercase tracking-wide opacity-70 mb-3">Vistas de demostración (sin login)</div>
+      <div class="flex justify-center gap-2 flex-wrap">
+        <a href="/landing" class="bg-white/10 hover:bg-white/20 px-3 py-2 rounded-lg text-sm border border-white/20">
+          🌐 Landing pública del banco (con tracking IA)
+        </a>
+        <a href="/whatsapp-sim" class="bg-white/10 hover:bg-white/20 px-3 py-2 rounded-lg text-sm border border-white/20">
+          📱 Simulador WhatsApp
+        </a>
+        <a href="/api/docs" target="_blank" class="bg-white/10 hover:bg-white/20 px-3 py-2 rounded-lg text-sm border border-white/20">
+          📚 API docs (OpenAPI)
+        </a>
+      </div>
+    </div>
+
+    <!-- Estado del sistema -->
+    <div class="mt-10 bg-white/5 border border-white/10 rounded-xl p-4 text-[11px] grid grid-cols-2 sm:grid-cols-4 gap-3" id="sysStatus">
+      <div><div class="opacity-60 uppercase tracking-wide font-bold">Brain</div><div id="sysBrain" class="font-mono">—</div></div>
+      <div><div class="opacity-60 uppercase tracking-wide font-bold">RAG chunks</div><div id="sysRag" class="font-mono">—</div></div>
+      <div><div class="opacity-60 uppercase tracking-wide font-bold">WhatsApp</div><div id="sysWa" class="font-mono">—</div></div>
+      <div><div class="opacity-60 uppercase tracking-wide font-bold">Modo</div><div id="sysMod" class="font-mono">—</div></div>
+    </div>
+  </section>
+
+  <footer class="text-center text-[10px] opacity-60 py-4">
+    Cumple Ley 1581/2012 · Ley 1266/2008 · Vigilado Superintendencia Financiera (configuración demo)
+  </footer>
+</main>
+
+<script src="/static/saga_session.js"></script>
+<script>
+(async () => {
+  await SagaSession.init();
+  const all = SagaSession.getAllUsers();
+  const byRole = {CLIENTE:[], ASESOR:[], ADMIN:[]};
+  all.forEach(u => byRole[u.tipo]?.push(u));
+
+  const escape = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+  function renderGroup(elId, list, dest) {
+    const el = document.getElementById(elId);
+    el.innerHTML = list.map(u => {
+      const meta = u.perfil_tier || u.nivel_experiencia || "—";
+      const tag = u.tipo === "CLIENTE" ? `<span class="text-[9px] px-1.5 py-0.5 rounded-full bg-sky-100 text-sky-800">${escape(meta)}</span>`
+                : u.tipo === "ASESOR" ? `<span class="text-[9px] px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">${escape(meta)}</span>`
+                : `<span class="text-[9px] px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800">ADMIN</span>`;
+      return `
+        <button data-uid="${u.id}" data-dest="${dest}" class="persona-pill w-full text-left px-3 py-2 rounded-lg bg-slate-50 hover:bg-slate-100 flex items-center gap-2 text-slate-800">
+          <span class="flex-1 text-sm font-semibold">${escape(u.nombre)}</span>
+          ${tag}
+        </button>`;
+    }).join("");
+    el.querySelectorAll("button").forEach(b => {
+      b.onclick = () => {
+        SagaSession.setActive(b.dataset.uid);
+        location.href = b.dataset.dest;
+      };
+    });
+  }
+  renderGroup("rolCliente", byRole.CLIENTE, "/cliente");
+  renderGroup("rolAsesor", byRole.ASESOR, "/asesor");
+  renderGroup("rolAdmin", byRole.ADMIN, "/brand-intel");
+
+  // status del sistema
+  try {
+    const h = await fetch("/api/v1/health").then(r => r.json());
+    document.getElementById("sysBrain").textContent = h.brain_provider || "—";
+    document.getElementById("sysRag").textContent = h.rag_chunks || "—";
+    document.getElementById("sysWa").textContent = h.messaging?.whatsapp_twilio?.configured ? "configurado" : "simulación";
+    document.getElementById("sysMod").textContent = "nivel " + (h.modo_degradacion || "—");
+  } catch (e) { console.warn(e); }
+
+  // Si ya hay sesión, mostrar un banner que invite a continuar
+  const active = SagaSession.getActiveUser();
+  if (active) {
+    const dest = SagaSession.defaultPathForRole(active.tipo);
+    const banner = document.createElement("div");
+    banner.className = "fixed bottom-4 right-4 bg-emerald-600 text-white rounded-xl p-3 shadow-xl flex items-center gap-3 text-sm";
+    banner.innerHTML = `
+      <span>Ya tienes sesión activa como <b>${escape(active.nombre)}</b></span>
+      <a href="${dest}" class="bg-white text-emerald-700 px-3 py-1 rounded-lg font-semibold text-xs">Continuar →</a>
+    `;
+    document.body.appendChild(banner);
+  }
+})();
+</script>
+</body>
+</html>
